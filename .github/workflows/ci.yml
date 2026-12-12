@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Strict TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Production build
+        env:
+          CI: true
+        run: npm run build
+
+      - name: Synthetic data & branding compliance check
+        run: |
+          if grep -rnE "Plataforma Cívica 360|AGUAS DEL VALLE|12\.345\.678-5|9\.876\.543-2" src/ README.md DEMO_RUNBOOK.md; then
+            echo "ERROR: Legacy branding or realistic PII fixture detected."
+            exit 1
+          fi
+          echo "Compliance check passed."
