@@ -1,0 +1,292 @@
+import { AuditLogEntry, DossierCase, MunicipalityId, MunicipalityProfile, ServiceDomain } from './models';
+
+export const DEMO_RESIDENT = {
+  name: 'Vecina Demo - María Sintética',
+  rut: '11.111.111-1',
+  phone: '+56 9 0000 0001',
+  clientNumber: 'DEMO-1001',
+  debtAmount: '$47.380 CLP',
+  invoiceNumber: 'SIM-8830214',
+  billFileName: 'synthetic_water_bill_demo.jpg',
+  rshFileName: 'synthetic_RSH_household_registry.pdf',
+};
+
+export const SERVICE_META: Record<
+  ServiceDomain,
+  { label: string; shortLabel: string; description: string }
+> = {
+  dideco: {
+    label: 'DIDECO · Water Subsidy & RSH',
+    shortLabel: 'DIDECO',
+    description: 'Municipal Potable Water Subsidy (SAP) and Social Registry of Households (RSH) intake.',
+  },
+  aps: {
+    label: 'Non-Clinical APS · Municipal Pharmacy',
+    shortLabel: 'Non-Clinical APS',
+    description: 'Administrative pharmacy hours & registration only (strictly refuses clinical diagnosis/records).',
+  },
+  cogrid: {
+    label: 'COGRID · Community Management',
+    shortLabel: 'COGRID',
+    description: 'Geolocated neighborhood hazard, streetlight, and preventive community reports.',
+  },
+};
+
+export const MUNICIPALITIES: Record<MunicipalityId, MunicipalityProfile> = {
+  'san-miguel': {
+    id: 'san-miguel',
+    name: 'Ilustre Municipalidad de San Miguel',
+    shortName: 'San Miguel',
+    region: 'Santiago Metropolitan Region, Chile',
+    casePrefix: 'SM',
+    utilityName: 'AGUAS DEMO MUNICIPAL S.A. (Synthetic Bill)',
+    syntheticAddress: 'Av. Demostración 101, San Miguel',
+    coordinates: { lat: -33.4962, lng: -70.6518 },
+    phoneFallback: '800 000 101 (San Miguel Demo Desk)',
+    addressFallback: 'Gran Avenida Demostración 3418, San Miguel · Mon–Fri 08:30–14:00',
+    pharmacyInfo: {
+      name: 'Farmacia Comunitaria Municipal de San Miguel (Demo)',
+      hours: 'Lunes a viernes 09:00–17:30 hrs; sábados 09:30–13:00 hrs',
+      address: 'Av. Demostración Salud 210, San Miguel',
+      requirements:
+        'Cédula de identidad vigente, comprobante de domicilio en San Miguel (o inscripción en CESFAM comunal) y receta médica física para compra presencial.',
+    },
+    decrees: {
+      dideco: 'San Miguel DIDECO Municipal Ordinance N° 142 · Art. 7 & Law N° 18.778 (SAP)',
+      aps: 'San Miguel Community Pharmacy Administrative Protocol · Res. Ex. N° 84',
+      cogrid: 'San Miguel Municipal Disaster Risk Reduction Plan (COGRID) · Law N° 21.364',
+    },
+  },
+  rengo: {
+    id: 'rengo',
+    name: 'Ilustre Municipalidad de Rengo',
+    shortName: 'Rengo',
+    region: 'O’Higgins Region, Chile',
+    casePrefix: 'RG',
+    utilityName: 'AGUAS DEMO VALLE RENGO S.A. (Synthetic Bill)',
+    syntheticAddress: 'Av. Demostración 101, Rengo',
+    coordinates: { lat: -34.4064, lng: -70.8583 },
+    phoneFallback: '800 000 202 (Rengo Demo Desk)',
+    addressFallback: 'Plaza Demostración 150, Rengo · Mon–Fri 08:30–14:00',
+    pharmacyInfo: {
+      name: 'Farmacia Popular Municipal de Rengo (Demo)',
+      hours: 'Lunes a viernes 08:45–17:00 hrs',
+      address: 'Calle Demostración Cívica 440, Rengo',
+      requirements:
+        'Cédula de identidad, registro de domicilio en Rengo (o RSH comunal) y presentación presencial de receta médica al retirar.',
+    },
+    decrees: {
+      dideco: 'Rengo DIDECO Mayoral Decree N° 218 · Art. 5 & Law N° 18.778 (Urban/APR SAP)',
+      aps: 'Rengo Municipal Pharmacy Administrative Guide · Municipal Ord. N° 51',
+      cogrid: 'Rengo Municipal Emergency & Community Management Plan (COGRID) · Law N° 21.364',
+    },
+  },
+};
+
+export function buildSeedCases(): DossierCase[] {
+  return [
+    {
+      id: 'SM-2026-0477',
+      municipalityId: 'san-miguel',
+      domain: 'dideco',
+      citizen: 'Vecino Demo - Carlos Prueba',
+      rut: '22.222.222-2',
+      address: 'Pasaje Ficticio 204, San Miguel',
+      procedure: 'Municipal Potable Water Subsidy (SAP)',
+      receivedAt: 'Today 09:12',
+      priority: 'Medium',
+      status: 'In Review',
+      vulnerability: 64,
+      ragConfidence: 94,
+      fromChat: false,
+      decree: MUNICIPALITIES['san-miguel'].decrees.dideco,
+      piiRedactedCount: 3,
+      fields: [
+        { label: 'Full Name (Synthetic)', value: 'Vecino Demo - Carlos Prueba', confidence: 98, source: 'RSH (PDF)' },
+        { label: 'Chilean RUT (Synthetic)', value: '22.222.222-2', confidence: 99, source: 'RSH (PDF)' },
+        { label: 'Address (Synthetic)', value: 'Pasaje Ficticio 204, San Miguel', confidence: 96, source: 'Utility Bill (OCR)' },
+        { label: 'RSH Bracket', value: '60% Bracket (64 pts.)', confidence: 94, source: 'RSH' },
+      ],
+      documents: [
+        { name: 'synthetic_water_bill_0477.jpg', type: 'image', detail: 'Synthetic Bill · AGUAS DEMO MUNICIPAL S.A.' },
+        { name: 'synthetic_RSH_0477.pdf', type: 'pdf', detail: 'Social Registry of Households (Synthetic)' },
+      ],
+    },
+    {
+      id: 'SM-2026-0472',
+      municipalityId: 'san-miguel',
+      domain: 'cogrid',
+      citizen: 'Vecina Demo - Ana Ficticia',
+      rut: '33.333.333-3',
+      address: 'Calle Ejemplo 309, San Miguel',
+      procedure: 'Geolocated COGRID Report · Streetlight outage & illegal dumping',
+      receivedAt: 'Yesterday 16:40',
+      priority: 'High',
+      status: 'Pending',
+      vulnerability: 0,
+      ragConfidence: 96,
+      fromChat: false,
+      decree: MUNICIPALITIES['san-miguel'].decrees.cogrid,
+      geoTag: { lat: -33.4971, lng: -70.6509, address: 'Calle Ejemplo 309, San Miguel' },
+      piiRedactedCount: 2,
+      fields: [
+        { label: 'Reporter (Synthetic)', value: 'Vecina Demo - Ana Ficticia', confidence: 99, source: 'Resident Desk' },
+        { label: 'COGRID Category', value: 'Preventive electrical hazard / Streetlight', confidence: 95, source: 'Domain Classifier' },
+        { label: 'Coordinates (Synthetic)', value: '-33.4971, -70.6509', confidence: 99, source: 'Demo GPS Pin' },
+      ],
+      documents: [
+        { name: 'geolocated_pin_SM_0472.geo', type: 'geo', detail: 'Synthetic coordinates in San Miguel' },
+      ],
+    },
+    {
+      id: 'SM-2026-0468',
+      municipalityId: 'san-miguel',
+      domain: 'aps',
+      citizen: 'Vecino Demo - Pedro Simulado',
+      rut: '44.444.444-4',
+      address: 'Av. Sintética 412, San Miguel',
+      procedure: 'Administrative Registration · Municipal Community Pharmacy',
+      receivedAt: 'Yesterday 11:05',
+      priority: 'Low',
+      status: 'Approved',
+      vulnerability: 40,
+      ragConfidence: 97,
+      fromChat: false,
+      decree: MUNICIPALITIES['san-miguel'].decrees.aps,
+      piiRedactedCount: 2,
+      fields: [
+        { label: 'Applicant (Synthetic)', value: 'Vecino Demo - Pedro Simulado', confidence: 98, source: 'Web Channel' },
+        { label: 'Scope Boundary', value: 'Administrative only (0 clinical records)', confidence: 100, source: 'Non-Clinical Guardrail' },
+        { label: 'Proof of Residence', value: 'Av. Sintética 412, San Miguel', confidence: 96, source: 'OCR' },
+      ],
+      documents: [
+        { name: 'synthetic_residence_proof.pdf', type: 'pdf', detail: 'Synthetic proof of municipal address' },
+      ],
+    },
+    {
+      id: 'RG-2026-0312',
+      municipalityId: 'rengo',
+      domain: 'dideco',
+      citizen: 'Vecina Demo - Lucía Sintética',
+      rut: '55.555.555-5',
+      address: 'Calle Demo Rural 120, Rengo',
+      procedure: 'Potable Water Subsidy (Urban/APR) & RSH',
+      receivedAt: 'Today 10:15',
+      priority: 'High',
+      status: 'Pending',
+      vulnerability: 78,
+      ragConfidence: 96,
+      fromChat: false,
+      decree: MUNICIPALITIES['rengo'].decrees.dideco,
+      piiRedactedCount: 3,
+      fields: [
+        { label: 'Full Name (Synthetic)', value: 'Vecina Demo - Lucía Sintética', confidence: 98, source: 'RSH (PDF)' },
+        { label: 'Chilean RUT (Synthetic)', value: '55.555.555-5', confidence: 99, source: 'RSH (PDF)' },
+        { label: 'Address (Synthetic)', value: 'Calle Demo Rural 120, Rengo', confidence: 95, source: 'APR Bill (OCR)' },
+        { label: 'RSH Bracket', value: '40% Bracket (78 pts.)', confidence: 96, source: 'RSH' },
+      ],
+      documents: [
+        { name: 'synthetic_apr_bill_rengo.jpg', type: 'image', detail: 'Synthetic Bill · AGUAS DEMO VALLE RENGO S.A.' },
+        { name: 'synthetic_RSH_rengo.pdf', type: 'pdf', detail: 'Social Registry of Households (Synthetic)' },
+      ],
+    },
+    {
+      id: 'RG-2026-0308',
+      municipalityId: 'rengo',
+      domain: 'cogrid',
+      citizen: 'Vecino Demo - Jorge Prueba',
+      rut: '66.666.666-6',
+      address: 'Pasaje Ejemplo 88, Rengo',
+      procedure: 'Geolocated COGRID Report · Fallen tree branch on public road',
+      receivedAt: 'Yesterday 17:30',
+      priority: 'High',
+      status: 'In Review',
+      vulnerability: 0,
+      ragConfidence: 95,
+      fromChat: false,
+      decree: MUNICIPALITIES['rengo'].decrees.cogrid,
+      geoTag: { lat: -34.4072, lng: -70.8576, address: 'Pasaje Ejemplo 88, Rengo' },
+      piiRedactedCount: 2,
+      fields: [
+        { label: 'Reporter (Synthetic)', value: 'Vecino Demo - Jorge Prueba', confidence: 99, source: 'Resident Desk' },
+        { label: 'COGRID Category', value: 'Preventive road obstruction / Urban trees', confidence: 95, source: 'Domain Classifier' },
+        { label: 'Coordinates (Synthetic)', value: '-34.4072, -70.8576', confidence: 99, source: 'Demo GPS Pin' },
+      ],
+      documents: [
+        { name: 'geolocated_pin_RG_0308.geo', type: 'geo', detail: 'Synthetic coordinates in Rengo' },
+      ],
+    },
+    {
+      id: 'RG-2026-0301',
+      municipalityId: 'rengo',
+      domain: 'dideco',
+      citizen: 'Vecina Demo - Elena Ficticia',
+      rut: '77.777.777-7',
+      address: 'Av. Demostración 505, Rengo',
+      procedure: 'RSH Guidance & Municipal Water Subsidy',
+      receivedAt: 'Nov 20 14:20',
+      priority: 'Medium',
+      status: 'Approved',
+      vulnerability: 52,
+      ragConfidence: 93,
+      fromChat: false,
+      decree: MUNICIPALITIES['rengo'].decrees.dideco,
+      piiRedactedCount: 2,
+      fields: [
+        { label: 'Full Name (Synthetic)', value: 'Vecina Demo - Elena Ficticia', confidence: 98, source: 'RSH (PDF)' },
+        { label: 'Chilean RUT (Synthetic)', value: '77.777.777-7', confidence: 99, source: 'RSH (PDF)' },
+        { label: 'Address (Synthetic)', value: 'Av. Demostración 505, Rengo', confidence: 95, source: 'RSH (PDF)' },
+      ],
+      documents: [
+        { name: 'synthetic_RSH_0301.pdf', type: 'pdf', detail: 'Social Registry of Households (Synthetic)' },
+      ],
+    },
+  ];
+}
+
+export function buildInitialAuditLogs(): AuditLogEntry[] {
+  return [
+    {
+      id: 'AUD-1003',
+      timestamp: '09:14:22',
+      municipalityId: 'san-miguel',
+      actor: 'ai',
+      domain: 'dideco',
+      action: 'Pre-assembled dossier SM-2026-0477',
+      redactedSummary:
+        'Water subsidy intake for [RUT-REDACTED] at [ADDRESS-REDACTED]. Verified citation: San Miguel DIDECO Ord. N° 142.',
+      piiTokensMasked: 2,
+      safetyOutcome: 'grounded',
+      latencyMs: 890,
+      faithfulness: 97,
+    },
+    {
+      id: 'AUD-1002',
+      timestamp: '09:08:11',
+      municipalityId: 'san-miguel',
+      actor: 'system',
+      domain: 'aps',
+      action: 'Non-Clinical APS safety guardrail triggered',
+      redactedSummary:
+        'Clinical diagnosis & medical record query refused for [RUT-REDACTED] (Law N° 20.584). Referred to Salud Responde 600 360 7777.',
+      piiTokensMasked: 1,
+      safetyOutcome: 'clinical-refusal',
+      latencyMs: 420,
+      faithfulness: 100,
+    },
+    {
+      id: 'AUD-1001',
+      timestamp: '08:55:04',
+      municipalityId: 'rengo',
+      actor: 'ai',
+      domain: 'cogrid',
+      action: 'Geolocated COGRID report RG-2026-0308 logged',
+      redactedSummary:
+        'Preventive hazard logged at [ADDRESS-REDACTED]; contact [PHONE-REDACTED] masked prior to storage.',
+      piiTokensMasked: 2,
+      safetyOutcome: 'grounded',
+      latencyMs: 960,
+      faithfulness: 95,
+    },
+  ];
+}

@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-gov-navy: #0c2340;
+  --color-gov-navy-light: #16335b;
+  --color-gov-blue: #0051a8;
+  --color-gov-blue-dark: #003d82;
+  --color-gov-blue-soft: #eef4fb;
+  --color-gov-red: #c81e1e;
+  --color-gov-red-soft: #fef2f2;
+  --color-gov-surface: #f4f5f7;
+  --color-gov-border: #d5dce4;
+  --color-gov-ink: #111827;
+  --color-gov-muted: #4b5563;
+
+  --color-wa-bg: #efeae2;
+  --color-wa-out: #e3f2e6;
+  --color-wa-head: #113a3a;
+
+  --animate-pop: pop 0.18s ease-out;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes bounce-dot {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.35; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+
+html, body { height: 100%; }
+body {
+  @apply bg-gov-surface text-gov-ink font-sans antialiased;
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gov-blue);
+  outline-offset: 2px;
+}
+
+.gov-tricolor-bar {
+  height: 3px;
+  background: linear-gradient(90deg, #0039a6 0%, #0039a6 55%, #d52b1e 55%, #d52b1e 100%);
+}
+
+.wa-pattern {
+  background-color: var(--color-wa-bg);
+  background-image: radial-gradient(rgba(12, 35, 64, 0.045) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.typing-dot {
+  animation: bounce-dot 1.2s infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
